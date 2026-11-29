@@ -1,0 +1,28 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f2e9;color:#26251e;font:16px/1.5 "Segoe UI",Arial,sans-serif}header{border-bottom:1px solid #d9d5c9}.bar,main,footer{width:min(1130px,calc(100% - 64px));margin:auto}.bar{height:75px;display:flex;align-items:center;justify-content:space-between}a{color:inherit}.brand,footer span:first-child{font-weight:900;letter-spacing:-.05em}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:24px}.flame{background:#c34726;color:#fff6e9;border-radius:9px;width:38px;text-align:center;font: bold 30px/38px Georgia}nav{display:flex;gap:28px}nav a{font-size:14px;text-decoration:none;font-weight:600}nav a:hover,.share:hover{text-decoration:underline}main{padding:26px 0}.hero{border-radius:20px;overflow:hidden;position:relative;background:#262019 url('/brasa.jpg') center 54%/cover no-repeat;color:white}.hero-copy{padding:44px 6%;background:linear-gradient(90deg,rgba(21,18,14,.96),rgba(21,18,14,.82) 33%,rgba(21,18,14,.05) 85%)}.eyebrow,.label{font:700 11px/1.3 "Courier New",monospace;letter-spacing:.14em;display:flex;align-items:center;gap:9px}.eyebrow i,.label i{width:24px;height:3px;background:#f4874d}.hero h1{font: bold clamp(56px,6.5vw,90px)/.94 Georgia,serif;letter-spacing:-.065em;margin:23px 0 18px}.hero em{color:#ffad79;font-weight:normal}.hero p{margin:0;color:#faf2e5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}.card{background:#fffdf8;border:1px solid #ded9cd;border-radius:16px;padding:30px 32px;min-width:0}.label{color:#924223}.label i{width:16px;background:#bf502b}h2{font:bold 34px/1.12 Georgia,serif;letter-spacing:-.05em;margin:13px 0 7px}.card p,small{color:#635f54;margin:0}.card form{margin-top:22px}label{display:block;font-size:14px;font-weight:650;margin-bottom:5px}input{display:block;width:100%;font:inherit;font-size:15px;border:1px solid #c7c2b6;border-radius:7px;padding:12px;background:#fff;color:#26251e}button,.share{cursor:pointer;font:650 15px/1.4 inherit;font-family:inherit;font-size:15px;font-weight:650;border:0;border-radius:7px}button{background:#b74222;color:white;padding:13px 18px;width:100%;margin-top:13px;display:flex;justify-content:space-between}button:hover{background:#923319}button:disabled{opacity:.65}.list-heading{display:flex;align-items:center;gap:12px}.list-heading b{border-radius:20px;background:#f1e8d8;padding:2px 10px;color:#715a3b;font-size:13px}#people{margin-top:14px}.empty{padding:26px 15px;border:1px dashed #d5cebd;text-align:center;border-radius:10px;background:#faf7ef}.empty strong,.empty small{display:block}.empty strong{font: bold 19px Georgia,serif;margin-bottom:5px}.guest{padding:12px 0;border-top:1px solid #ded9cd;overflow-wrap:anywhere}.guest small,form small{display:block}.share{display:inline-block;margin-top:14px;color:#38623c}.card #status:not(:empty){margin-top:12px}footer{display:flex;justify-content:space-between;border-top:1px solid #d9d5c9;padding:18px 0;color:#716b5f;font-size:13px}[hidden]{display:none!important}@media(max-width:720px){.bar,main,footer{width:calc(100% - 32px)}.bar{height:62px}.brand{font-size:19px}nav{gap:15px}nav a{font-size:12px}main{padding-top:16px}.hero-copy{padding:36px 24px;background:linear-gradient(90deg,#16130eeb,#16130e65)}.hero h1{font-size:clamp(42px,9.6vw,64px)}.grid{grid-template-columns:1fr;gap:15px;margin-top:15px}.card{padding:24px}.flame{width:30px;line-height:30px;font-size:25px}}
+.ai-credit {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  margin-top: 14px;
+  padding: 5px clamp(12px, 3vw, 38px);
+  background: linear-gradient(105deg, #211b16 25%, #38281d);
+  color: #fff5e3;
+  border-radius: 14px;
+}
+.ai-credit img {
+  width: clamp(84px, 13vw, 132px);
+  height: auto;
+  mask-image: radial-gradient(ellipse, black 53%, transparent 76%);
+}
+.ai-credit p {
+  margin: 0 0 3px;
+  color: #ffc191;
+  font: 700 11px/1.4 "Courier New", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ai-credit strong {
+  font: 650 clamp(22px, 3vw, 34px)/1.1 "Segoe UI", Arial, sans-serif;
+  letter-spacing: -.045em;
+}
+.ai-credit i { color: #f2a06a; font-style: normal; font-weight: 400; }
