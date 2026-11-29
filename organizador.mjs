@@ -50,15 +50,17 @@ function page(content) {
 }
 
 export async function organizerRoute(req,res,url,db,readBody) {
-  const secret = (process.env.ORGANIZER_KEY || '').trim();
+  const keys = [process.env.ORGANIZER_KEY, process.env.ORGANIZER_KEY_ALEXANDRE, process.env.ORGANIZER_KEY_ALEXANDRE_GONCALVES]
+    .map(key => key?.trim())
+    .filter(key => key && /^[a-f0-9]{64}$/.test(key));
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
-  if (!/^[a-f0-9]{64}$/.test(secret)) { res.writeHead(404).end(); return; }
+  if (!keys.length) { res.writeHead(404).end(); return; }
 
   const now = Math.floor(Date.now()/1000);
-  const authorized = validSession(req.headers.cookie || '',secret,now);
+  const authorized = keys.some(key => validSession(req.headers.cookie || '',key,now));
   if (req.method === 'GET' && url === base) {
     res.setHeader('Content-Type','text/html; charset=utf-8');
     if (!authorized) {
@@ -77,7 +79,9 @@ export async function organizerRoute(req,res,url,db,readBody) {
     return;
   }
   if (req.method === 'POST' && url === base+'/sessao') {
-    if (req.headers['x-organizador'] !== '1' || !equal((await readBody(req,128)).toString('utf8'),secret)) {
+    const submitted = (await readBody(req,128)).toString('utf8');
+    const secret = keys.find(key => equal(key,submitted));
+    if (req.headers['x-organizador'] !== '1' || !secret) {
       res.writeHead(403).end();
       return;
     }
