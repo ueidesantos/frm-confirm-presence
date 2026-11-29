@@ -1,3 +1,4 @@
+import { organizerRoute } from './organizador.mjs';
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash } from 'node:crypto';
@@ -29,6 +30,10 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = req.url.split('?')[0];
     res.setHeader('X-Content-Type-Options','nosniff');
+    if (url === '/organizador' || url.startsWith('/organizador/')) {
+      await organizerRoute(req,res,url,db,body);
+      return;
+    }
     if (req.method === 'GET' && assets.has(url)) {
       const [file,type] = assets.get(url);
       res.setHeader('Content-Type',type);

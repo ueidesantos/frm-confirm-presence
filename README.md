@@ -11,3 +11,7 @@ Após a confirmação, permita anexar um comprovante privado. Ao recebê-lo, mar
 Com Node.js 24, execute `node server.mjs` e abra http://localhost:3000. Para disponibilizar o convite aos convidados, hospede o servidor com HTTPS, volume persistente em `DATA_DIR` (padrão: pasta data do projeto) e `COOKIE_SECURE=1`. A variável `PORT` define a porta.
 
 O banco SQLite guarda a lista e os arquivos. O navegador reconhece a confirmação por um cookie privado. Para enviar o comprovante depois, volte no mesmo navegador e dispositivo. O status pago registra a entrega do comprovante. O botão WhatsApp abre a mensagem pronta para selecionar o grupo e enviar.
+
+## Área privada do organizador
+
+Em produção, configure `ORGANIZER_KEY` com 32 bytes aleatórios codificados em hexadecimal e use HTTPS com `COOKIE_SECURE=1`. O link de entrada usa o formato `/organizador#CHAVE`. O navegador troca a chave por uma sessão de oito horas e remove o fragmento do endereço. Reabra o link original para iniciar outra sessão. Trocar a chave invalida o acesso anterior. A área mostra os nomes, os horários, as imagens dos comprovantes e os PDFs para download.
