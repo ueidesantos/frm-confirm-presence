@@ -2,15 +2,15 @@
 
 ## Prompt refinado
 
-Crie um convite digital em português para meu churrasco de aniversário. No celular, o convidado deve conseguir confirmar presença informando o nome e o celular brasileiro com DDD. Registre a data e a hora da confirmação até os segundos, no horário de Brasília. Mostre a lista compartilhada de confirmados e o status de pagamento de cada pessoa.
+Crie um convite digital em português para meu churrasco de aniversário. No celular, o convidado deve conseguir confirmar presença informando apenas o nome. Registre a data e a hora da confirmação até os segundos, no horário de Brasília. Mostre a lista compartilhada de confirmados e o status de pagamento de cada pessoa.
 
-Após a confirmação, permita anexar um comprovante privado. Ao recebê-lo, marque o convidado como pago e registre o horário do envio. A cada confirmação ou pagamento, ofereça uma mensagem curta para compartilhar no WhatsApp com o link da lista atualizada. Priorize poucos cliques e deixe uma assinatura discreta indicando que o convite foi feito com IA. Use dados reais conforme as confirmações chegarem.
+Após a confirmação, ofereça o botão “Sinalizar pagamento”. Ao acioná-lo, marque o convidado como pago e registre o horário da sinalização. A cada confirmação ou pagamento, ofereça uma mensagem curta para compartilhar no WhatsApp com o link da lista atualizada. Priorize poucos cliques e deixe uma assinatura discreta indicando que o convite foi feito com IA. Use dados reais conforme as confirmações chegarem.
 
 ## Executar
 
 Com Node.js 24, execute `node server.mjs` e abra http://localhost:3000. Para disponibilizar o convite aos convidados, hospede o servidor com HTTPS, volume persistente em `DATA_DIR` (padrão: pasta data do projeto) e `COOKIE_SECURE=1`. A variável `PORT` define a porta.
 
-O banco SQLite guarda a lista e os arquivos. O navegador reconhece a confirmação por um cookie privado. Para enviar ou consultar seu próprio comprovante, volte ao mesmo endereço no mesmo navegador e dispositivo. Para substituir ou excluir o arquivo, fale com o organizador. O status pago registra a entrega do comprovante. O botão WhatsApp abre a mensagem pronta para selecionar o grupo e enviar.
+O SQLite guarda a lista, os horários e os comprovantes já enviados na versão anterior. O navegador reconhece a confirmação por um cookie privado. Para sinalizar o pagamento ou consultar seu próprio comprovante anterior, volte ao mesmo endereço no mesmo navegador e dispositivo. Para corrigir ou excluir os dados, fale com o organizador. O botão WhatsApp abre a mensagem pronta para selecionar o grupo e enviar.
 
 ## Área privada do organizador
 

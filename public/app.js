@@ -13,10 +13,10 @@ function render(guests) {
   el('count').textContent = guests.length;
   el('rsvp').hidden = Boolean(mine);
   el('payment').hidden = !mine || Boolean(mine.paid);
-  el('my-receipt').hidden = !mine?.paid;
+  el('my-receipt').hidden = !mine?.myReceipt;
   if (mine) {
     el('title').textContent = 'Presença confirmada!';
-    el('intro').textContent = mine.paid ? mine.name+', seu comprovante foi recebido. Status: pago.' : mine.name+', você está na lista. Já pagou? Envie o comprovante abaixo.';
+    el('intro').textContent = mine.paid ? mine.name+', seu pagamento está registrado como pago.' : mine.name+', você está na lista. Se já pagou, sinalize abaixo.';
   }
   const people = el('people');
   people.replaceChildren();
@@ -52,33 +52,21 @@ async function submit(event) {
   if (busy) return;
   const form = event.currentTarget;
   const confirming = form.id === 'rsvp';
-  const value = confirming ? el('nome').value.trim() : el('receipt').files[0];
-  if (!value || value.size > 5*1024*1024) {
-    el('status').textContent = confirming ? 'Informe seu nome.' : 'Escolha um arquivo de até 5 MB.';
+  const name = el('nome').value.trim();
+  if (confirming && !name) {
+    el('status').textContent = 'Informe seu nome.';
     return;
-  }
-  let payload = value;
-  if (confirming) {
-    const input = el('celular');
-    const phone = input.value.replace(/[ ()-]/g,'');
-    if (!/^(?:\+?55)?[1-9][0-9]9[0-9]{8}$/.test(phone)) {
-      input.setCustomValidity('Informe um celular com DDD, como (11) 91234-5678.');
-      input.reportValidity();
-      return;
-    }
-    payload = JSON.stringify({name:value, phone});
   }
   busy = true;
   const button = form.querySelector('button');
   button.disabled = true;
   try {
-    render(await request(confirming ? 'confirmar' : 'comprovante',{method:'POST',headers:{'X-Convite':'1'},body:payload}));
+    render(await request(confirming ? 'confirmar' : 'pagamento',{method:'POST',headers:{'X-Convite':'1'},body:confirming ? JSON.stringify({name}) : undefined}));
     el('status').textContent = 'Lista atualizada. Compartilhe no grupo pelo botão do WhatsApp.';
   } catch (error) {
     el('status').textContent = error.message;
   } finally { busy = false; button.disabled = false; }
 }
-el('celular').addEventListener('input', event => event.target.setCustomValidity(''));
 el('rsvp').addEventListener('submit',submit);
 el('payment').addEventListener('submit',submit);
 await refresh();

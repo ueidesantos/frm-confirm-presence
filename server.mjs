@@ -59,26 +59,18 @@ const server = http.createServer(async (req, res) => {
       const raw = await body(req,1024);
       let entry;
       try { entry = JSON.parse(raw.toString('utf8')); }
-      catch { fail(400,'Informe o nome e o celular.'); }
+      catch { fail(400,'Informe seu nome.'); }
       const name = typeof entry?.name === 'string' ? entry.name.trim().replace(/\s+/gu,' ') : '';
-      const phone = typeof entry?.phone === 'string' ? entry.phone.replace(/[ ()-]/g,'') : '';
-      if (!/^(?:\+?55)?[1-9][0-9]9[0-9]{8}$/.test(phone)) fail(400,'Informe um celular com DDD, como (11) 91234-5678.');
       if (!name || name.length > 80 || /[\p{Cc}\p{Cf}]/u.test(name)) fail(400,'Use um nome de até 80 caracteres.');
-      db.prepare('INSERT INTO guests(owner,name,phone,confirmed) VALUES(?,?,?,?) ON CONFLICT(owner) DO NOTHING').run(owner,name,'+55'+phone.slice(-11),new Date().toISOString());
-    } else if (req.method === 'POST' && url === '/api/comprovante') {
+      db.prepare('INSERT INTO guests(owner,name,confirmed) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING').run(owner,name,new Date().toISOString());
+    } else if (req.method === 'POST' && url === '/api/pagamento') {
       const guest = db.prepare('SELECT paid FROM guests WHERE owner=?').get(owner);
       if (!guest) fail(403,'Confirme sua presença primeiro.');
       if (!guest.paid) {
-        const bytes = await body(req,5*1024*1024);
-        let mime;
-        if (bytes.subarray(0,5).toString() === '%PDF-') mime='application/pdf';
-        if (bytes.subarray(0,8).toString('hex') === '89504e470d0a1a0a') mime='image/png';
-        if (bytes.subarray(0,3).toString('hex') === 'ffd8ff') mime='image/jpeg';
-        if (!mime) fail(400,'Escolha um arquivo PDF, JPG ou PNG.');
-        db.prepare('UPDATE guests SET paid=?,receipt=?,mime=? WHERE owner=? AND paid IS NULL').run(new Date().toISOString(),bytes,mime,owner);
+        db.prepare('UPDATE guests SET paid=? WHERE owner=? AND paid IS NULL').run(new Date().toISOString(),owner);
       }
     } else if (!(req.method === 'GET' && url === '/api/lista')) fail(404,'Página não encontrada.');
-    const guests = db.prepare('SELECT name,confirmed,paid,owner=? AS mine FROM guests ORDER BY confirmed,rowid').all(owner);
+    const guests = db.prepare('SELECT name,confirmed,paid,owner=? AS mine,(owner=? AND receipt IS NOT NULL) AS myReceipt FROM guests ORDER BY confirmed,rowid').all(owner,owner);
     res.end(JSON.stringify(guests));
   } catch (error) {
     res.statusCode = error.status || 500;
