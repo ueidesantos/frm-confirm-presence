@@ -22,7 +22,6 @@ function render(guests) {
   if (!guests.length) {
     people.innerHTML = '<div class="empty"><strong>A lista está aberta</strong><small>Seja a primeira pessoa a confirmar presença.</small></div>';
   }
-  const lines = ['🔥 Aniversário Jr · DIA 12/12/2026','Lista de presença',''];
   for (const guest of guests) {
     const row = document.createElement('div');
     row.className = 'guest';
@@ -34,10 +33,8 @@ function render(guests) {
     payment.textContent = guest.paid ? 'Pago em '+stamp(guest.paid) : 'Pagamento pendente';
     row.append(name,time,payment);
     people.append(row);
-    lines.push(guest.name+' → '+time.textContent+' | '+(guest.paid ? '*PAGO* em '+stamp(guest.paid) : 'Pagamento pendente'));
   }
   el('share').hidden = !guests.length;
-  el('share').href = 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 async function refresh() {
   if (busy) return;
