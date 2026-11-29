@@ -22,7 +22,7 @@ function render(guests) {
   if (!guests.length) {
     people.innerHTML = '<div class="empty"><strong>A lista está aberta</strong><small>Seja a primeira pessoa a confirmar presença.</small></div>';
   }
-  const lines = ['🔥 Churrasco de aniversário','Lista de presença',''];
+  const lines = ['🔥 Aniversário Jr · DIA 12/12/2026','Lista de presença',''];
   for (const guest of guests) {
     const row = document.createElement('div');
     row.className = 'guest';
