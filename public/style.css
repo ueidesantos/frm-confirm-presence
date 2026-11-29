@@ -29,3 +29,8 @@
 
 #rsvp input + label { margin-top: 14px; }
 #phone-help { margin-top: 4px; }
+
+.privacy { margin-top: 22px; scroll-margin-top: 1rem; }
+.privacy h2 { margin-top: 0; }
+.privacy h3 { margin: 20px 0 4px; font-size: 1rem; }
+.privacy p { max-width: 75ch; }
