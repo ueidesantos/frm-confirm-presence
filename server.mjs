@@ -10,6 +10,9 @@ const dir = process.env.DATA_DIR || path.join(root, 'data');
 mkdirSync(dir, { recursive: true });
 const db = new DatabaseSync(path.join(dir, 'convites.sqlite'));
 db.exec('CREATE TABLE IF NOT EXISTS guests (owner TEXT PRIMARY KEY, name TEXT NOT NULL, confirmed TEXT NOT NULL, paid TEXT, receipt BLOB, mime TEXT)');
+if (!db.prepare('PRAGMA table_info(guests)').all().some(column => column.name === 'phone')) {
+  db.exec('ALTER TABLE guests ADD COLUMN phone TEXT');
+}
 const assets = new Map([['/', ['index.html','text/html; charset=utf-8']], ['/style.css',['style.css','text/css']], ['/app.js',['app.js','text/javascript']], ['/brasa.jpg',['brasa.jpg','image/jpeg']]]);
 function fail(status, message) { throw Object.assign(new Error(message), {status}); }
 async function body(req, limit) {
@@ -42,9 +45,15 @@ const server = http.createServer(async (req, res) => {
     const owner = createHash('sha256').update(session).digest('hex');
     if (req.method === 'POST' && req.headers['x-convite'] !== '1') fail(403,'Pedido inválido.');
     if (req.method === 'POST' && url === '/api/confirmar') {
-      const name = (await body(req,512)).toString('utf8').trim().replace(/\s+/gu,' ');
+      const raw = await body(req,1024);
+      let entry;
+      try { entry = JSON.parse(raw.toString('utf8')); }
+      catch { fail(400,'Informe o nome e o celular.'); }
+      const name = typeof entry?.name === 'string' ? entry.name.trim().replace(/\s+/gu,' ') : '';
+      const phone = typeof entry?.phone === 'string' ? entry.phone.replace(/[ ()-]/g,'') : '';
+      if (!/^(?:\+?55)?[1-9][0-9]9[0-9]{8}$/.test(phone)) fail(400,'Informe um celular com DDD, como (11) 91234-5678.');
       if (!name || name.length > 80 || /[\p{Cc}\p{Cf}]/u.test(name)) fail(400,'Use um nome de até 80 caracteres.');
-      db.prepare('INSERT INTO guests(owner,name,confirmed) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING').run(owner,name,new Date().toISOString());
+      db.prepare('INSERT INTO guests(owner,name,phone,confirmed) VALUES(?,?,?,?) ON CONFLICT(owner) DO NOTHING').run(owner,name,'+55'+phone.slice(-11),new Date().toISOString());
     } else if (req.method === 'POST' && url === '/api/comprovante') {
       const guest = db.prepare('SELECT paid FROM guests WHERE owner=?').get(owner);
       if (!guest) fail(403,'Confirme sua presença primeiro.');

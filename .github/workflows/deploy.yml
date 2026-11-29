@@ -1,0 +1,29 @@
+name: Publicar convite
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: railway-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.RAILWAY_SERVICE != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verificar aplicação
+        run: node --check server.mjs && node --check public/app.js
+      - name: Publicar no Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?Configure o segredo RAILWAY_TOKEN}"
+          : "${RAILWAY_SERVICE:?Configure a variável RAILWAY_SERVICE}"
+          npx --yes --package @railway/cli railway up --service "$RAILWAY_SERVICE"

@@ -26,3 +26,6 @@
   letter-spacing: -.045em;
 }
 .ai-credit i { color: #f2a06a; font-style: normal; font-weight: 400; }
+
+#rsvp input + label { margin-top: 14px; }
+#phone-help { margin-top: 4px; }
