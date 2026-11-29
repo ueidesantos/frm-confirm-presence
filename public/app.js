@@ -13,6 +13,7 @@ function render(guests) {
   el('count').textContent = guests.length;
   el('rsvp').hidden = Boolean(mine);
   el('payment').hidden = !mine || Boolean(mine.paid);
+  el('my-receipt').hidden = !mine?.paid;
   if (mine) {
     el('title').textContent = 'Presença confirmada!';
     el('intro').textContent = mine.paid ? mine.name+', seu comprovante foi recebido. Status: pago.' : mine.name+', você está na lista. Já pagou? Envie o comprovante abaixo.';

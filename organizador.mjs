@@ -1,9 +1,9 @@
+import { sendReceipt, supportsReceipt } from './comprovante.mjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const base = '/organizador';
 const lifetime = 8 * 60 * 60;
-const types = new Map([['image/jpeg','jpg'], ['image/png','png'], ['application/pdf','pdf']]);
 const clock = new Intl.DateTimeFormat('pt-BR', {
   timeZone:'America/Sao_Paulo', dateStyle:'short', timeStyle:'medium', hour12:false
 });
@@ -33,7 +33,7 @@ function guestCard(guest) {
   const url = base + '/comprovantes/' + guest.id;
   const paid = guest.paid ? 'Pago em ' + clock.format(new Date(guest.paid)) : 'Pagamento pendente';
   let receipt = '';
-  if (guest.paid && types.has(guest.mime)) {
+  if (guest.paid && supportsReceipt(guest.mime)) {
     receipt = guest.mime === 'application/pdf'
       ? '<a class="document" href="'+url+'">Baixar comprovante em PDF</a>'
       : '<a class="preview" href="'+url+'" target="_blank" rel="noopener"><img loading="lazy" src="'+url+'" alt="Abrir comprovante de '+name+' em tamanho original"></a>';
@@ -91,14 +91,8 @@ export async function organizerRoute(req,res,url,db,readBody) {
   const match = /^\/organizador\/comprovantes\/([1-9]\d{0,14})$/.exec(url);
   if (req.method === 'GET' && match) {
     const file = db.prepare('SELECT mime,receipt FROM guests WHERE rowid=? AND paid IS NOT NULL').get(Number(match[1]));
-    if (file?.receipt && types.has(file.mime)) {
-      res.setHeader('Content-Type',file.mime);
-      res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox; frame-ancestors 'none'");
-      const disposition = file.mime === 'application/pdf' ? 'attachment' : 'inline';
-      res.setHeader('Content-Disposition',disposition+'; filename="comprovante-'+match[1]+'.'+types.get(file.mime)+'"');
-      res.end(file.receipt);
-      return;
-    }
+    sendReceipt(res,file,'comprovante-'+match[1]);
+    return;
   }
   res.writeHead(404).end();
 }

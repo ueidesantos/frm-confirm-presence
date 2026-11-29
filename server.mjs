@@ -1,4 +1,5 @@
 import { organizerRoute } from './organizador.mjs';
+import { sendReceipt } from './comprovante.mjs';
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash } from 'node:crypto';
@@ -48,6 +49,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (!session) fail(403,'Reabra o convite e permita os cookies para continuar.');
     const owner = createHash('sha256').update(session).digest('hex');
+    if (req.method === 'GET' && url === '/api/comprovante') {
+      const file = db.prepare('SELECT mime,receipt FROM guests WHERE owner=? AND paid IS NOT NULL').get(owner);
+      sendReceipt(res,file,'meu-comprovante');
+      return;
+    }
     if (req.method === 'POST' && req.headers['x-convite'] !== '1') fail(403,'Pedido inválido.');
     if (req.method === 'POST' && url === '/api/confirmar') {
       const raw = await body(req,1024);
